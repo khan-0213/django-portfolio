@@ -1,0 +1,24 @@
+{% if profile.github_url or profile.telegram_url or profile.linkedin_url or profile.instagram_url %}
+    <div class="social-links{% if on_dark %} on-dark{% endif %}">
+        {% if profile.github_url %}
+            <a href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <i class="bi bi-github"></i>
+            </a>
+        {% endif %}
+        {% if profile.telegram_url %}
+            <a href="{{ profile.telegram_url }}" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+                <i class="bi bi-telegram"></i>
+            </a>
+        {% endif %}
+        {% if profile.linkedin_url %}
+            <a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                <i class="bi bi-linkedin"></i>
+            </a>
+        {% endif %}
+        {% if profile.instagram_url %}
+            <a href="{{ profile.instagram_url }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                <i class="bi bi-instagram"></i>
+            </a>
+        {% endif %}
+    </div>
+{% endif %}

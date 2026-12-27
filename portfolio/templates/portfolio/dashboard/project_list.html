@@ -1,0 +1,93 @@
+{% extends "portfolio/dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Ishlarim{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <p class="dash-eyebrow">Sayt mazmuni</p>
+        <h1 class="page-title">Ishlarim</h1>
+        <p class="page-sub">Bajargan loyihalaringizni qo'shing, tahrirlang yoki o'chiring. Ular saytdagi "Ishlarim" bo'limida chiqadi.</p>
+    </div>
+    <a href="{% url 'project_create' %}" class="btn btn-brand">
+        <i class="bi bi-plus-lg me-1"></i>Yangi ish
+    </a>
+</div>
+
+{% if projects %}
+    <div class="dash-card">
+        <div class="table-responsive">
+            <table class="table dash-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3 ps-sm-4">Ish</th>
+                        <th>Holat</th>
+                        <th>Tartib</th>
+                        <th class="text-end pe-3 pe-sm-4">Amallar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for project in projects %}
+                        <tr>
+                            <td class="ps-3 ps-sm-4" style="min-width: 280px;">
+                                <div class="d-flex align-items-center gap-3">
+                                    {% if project.image %}
+                                        <img src="{{ project.image.url }}" class="table-thumb" alt="{{ project.title }}">
+                                    {% else %}
+                                        <img src="{% static 'portfolio/img/project-placeholder.svg' %}" class="table-thumb" alt="{{ project.title }}">
+                                    {% endif %}
+                                    <div class="min-w-0">
+                                        <div class="fw-bold">{{ project.title }}</div>
+                                        <div class="small text-secondary">{{ project.short_description|truncatechars:74 }}</div>
+                                        {% if project.technology_list %}
+                                            <div class="tech-list mt-1 mb-0">
+                                                {% for tech in project.technology_list|slice:":3" %}
+                                                    <span class="tech-chip">{{ tech }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if project.featured %}
+                                    <span class="badge-soft badge-amber"><i class="bi bi-star-fill me-1"></i>Tanlangan</span>
+                                {% else %}
+                                    <span class="badge-soft badge-slate">Oddiy</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ project.order }}</td>
+                            <td class="text-end pe-3 pe-sm-4 text-nowrap">
+                                <a href="{% url 'home' %}#projects" target="_blank" rel="noopener" class="icon-btn"
+                                   aria-label="{{ project.title }} ishini saytda ko'rish" title="Saytda ko'rish">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'project_edit' project.pk %}" class="icon-btn"
+                                   aria-label="{{ project.title }} ishini tahrirlash" title="Tahrirlash">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form method="post" action="{% url 'project_delete' project.pk %}" class="d-inline"
+                                      onsubmit="return confirm('Bu ishni o\'chirmoqchimisiz? Rasm ham o\'chib ketadi.');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="icon-btn icon-btn-danger"
+                                            aria-label="{{ project.title }} ishini o'chirish" title="O'chirish">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="dash-card dash-empty">
+        <span class="dash-empty-icon"><i class="bi bi-collection"></i></span>
+        <h3>Hali ish qo'shilmagan</h3>
+        <p>Birinchi loyihangizni qo'shing: nom, rasm, tavsif, texnologiyalar va havolalar.</p>
+        <a href="{% url 'project_create' %}" class="btn btn-brand btn-sm"><i class="bi bi-plus-lg me-1"></i>Ish qo'shish</a>
+    </div>
+{% endif %}
+{% endblock %}

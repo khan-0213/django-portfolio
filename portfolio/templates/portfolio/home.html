@@ -1,0 +1,466 @@
+{% extends "portfolio/base.html" %}
+{% load static %}
+
+{% block content %}
+<main id="main">
+
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="home">
+        <div class="hero-glow hero-glow-1"></div>
+        <div class="hero-glow hero-glow-2"></div>
+
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-7">
+                    <div class="hero-copy">
+                        <p class="hero-eyebrow reveal"><span class="eyebrow-line"></span>Salom, men</p>
+                        <h1 class="hero-title reveal">{{ profile.full_name|default:"Ism Familiya" }}</h1>
+                        {% if profile.role %}
+                            <p class="hero-role reveal">{{ profile.role }}</p>
+                        {% endif %}
+                        {% if profile.tagline %}
+                            <p class="hero-lead reveal">{{ profile.tagline }}</p>
+                        {% endif %}
+
+                        <div class="d-flex flex-wrap gap-3 reveal">
+                            <a href="#projects" class="btn btn-brand btn-lg">
+                                Ishlarimni ko'rish <i class="bi bi-arrow-down-right ms-1"></i>
+                            </a>
+                            <a href="#contact" class="btn btn-outline-light btn-lg">Bog'lanish</a>
+                        </div>
+
+                        {% include "portfolio/partials/socials.html" with profile=profile on_dark=True %}
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="hero-visual reveal">
+                        <div class="hero-photo-frame">
+                            {% if profile.photo %}
+                                <img src="{{ profile.photo.url }}" alt="{{ profile.full_name|default:'Profil rasmi' }}">
+                            {% else %}
+                                <img src="{% static 'portfolio/img/avatar-placeholder.svg' %}" alt="Profil rasmi hali yuklanmagan">
+                            {% endif %}
+                        </div>
+
+                        <div class="floating-card floating-card-top">
+                            <span class="float-icon"><i class="bi bi-code-slash"></i></span>
+                            <span>
+                                <span class="float-label">Asosiy yo'nalish</span>
+                                <span class="float-value">{{ profile.role|default:"Django dasturchi" }}</span>
+                            </span>
+                        </div>
+
+                        <div class="floating-card floating-card-bottom">
+                            <span class="float-icon is-green"><i class="bi bi-check-lg"></i></span>
+                            <span>
+                                <span class="float-label">Holat</span>
+                                <span class="float-value">Yangi loyihalarga ochiq</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-stats reveal">
+                <div class="hero-stat">
+                    <span class="stat-number">{{ project_count }}</span>
+                    <span class="stat-label">Loyihalar</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="stat-number">{{ skill_count }}</span>
+                    <span class="stat-label">Ko'nikmalar</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="stat-number">{{ skill_group_count }}</span>
+                    <span class="stat-label">Yo'nalishlar</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= MEN HAQIMDA ================= -->
+    <section class="section" id="about">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-5 reveal">
+                    <div class="terminal-card">
+                        <div class="terminal-head">
+                            <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                            <span class="terminal-title">men_haqimda.py</span>
+                        </div>
+                        <pre class="terminal-body"><code><span class="c-comment"># Shaxsiy ma'lumotlar</span>
+<span class="c-key">ism</span> <span class="c-op">=</span> <span class="c-str">"{{ profile.full_name|default:"Ism Familiya" }}"</span>
+<span class="c-key">kasb</span> <span class="c-op">=</span> <span class="c-str">"{{ profile.role|default:"Django dasturchi" }}"</span>
+<span class="c-key">joylashuv</span> <span class="c-op">=</span> <span class="c-str">"{{ profile.location|default:"O'zbekiston" }}"</span>
+<span class="c-key">holat</span> <span class="c-op">=</span> <span class="c-str">"yangi loyihalarga ochiq"</span>
+
+<span class="c-key">print</span>(<span class="c-str">"Keling, birga ishlaymiz!"</span>)</code></pre>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="reveal">
+                        <p class="section-kicker">01 — Men haqimda</p>
+                        <h2 class="section-title">G'oyani <span class="text-gradient-dark">ishlaydigan mahsulotga</span> aylantiraman</h2>
+                    </div>
+
+                    <div class="about-text reveal">
+                        {% if profile.about %}
+                            {{ profile.about|linebreaks }}
+                        {% else %}
+                            <p>Bu yerda o'zingiz haqingizdagi ma'lumotlar chiqadi. Uni boshqaruv paneli orqali to'ldiring.</p>
+                        {% endif %}
+                    </div>
+
+                    {% if profile.email or profile.phone or profile.location %}
+                        <div class="row g-3 mt-2 reveal">
+                            {% if profile.email %}
+                                <div class="col-md-6">
+                                    <div class="info-card">
+                                        <span class="info-icon"><i class="bi bi-envelope"></i></span>
+                                        <span class="min-w-0">
+                                            <span class="info-label">Email</span>
+                                            <a class="info-value" href="mailto:{{ profile.email }}">{{ profile.email }}</a>
+                                        </span>
+                                    </div>
+                                </div>
+                            {% endif %}
+                            {% if profile.phone %}
+                                <div class="col-md-6">
+                                    <div class="info-card">
+                                        <span class="info-icon"><i class="bi bi-telephone"></i></span>
+                                        <span class="min-w-0">
+                                            <span class="info-label">Telefon</span>
+                                            <a class="info-value" href="tel:{{ profile.phone }}">{{ profile.phone }}</a>
+                                        </span>
+                                    </div>
+                                </div>
+                            {% endif %}
+                            {% if profile.location %}
+                                <div class="col-md-6">
+                                    <div class="info-card">
+                                        <span class="info-icon"><i class="bi bi-geo-alt"></i></span>
+                                        <span class="min-w-0">
+                                            <span class="info-label">Joylashuv</span>
+                                            <span class="info-value">{{ profile.location }}</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                    <div class="reveal">
+                        <a href="#contact" class="btn btn-dark-soft mt-4">
+                            Loyiha haqida gaplashamiz <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= KO'NIKMALAR ================= -->
+    <section class="section section-soft" id="skills">
+        <div class="container">
+            <div class="row align-items-end g-3 mb-5">
+                <div class="col-lg-8 reveal">
+                    <p class="section-kicker">02 — Ko'nikmalar</p>
+                    <h2 class="section-title mb-0">Men ishlatadigan <span class="text-gradient-dark">asosiy vositalar</span></h2>
+                </div>
+                <div class="col-lg-4 reveal">
+                    <p class="section-note mb-lg-0">Doimiy o'rganaman va yangi texnologiyalarni amaliyotda sinab ko'raman.</p>
+                </div>
+            </div>
+
+            {% if skill_groups %}
+                <div class="row g-4">
+                    {% for group in skill_groups %}
+                        <div class="col-lg-6 reveal">
+                            <div class="skill-card h-100">
+                                <div class="skill-card-head">
+                                    <span class="icon-tile"><i class="bi {{ group.icon }}"></i></span>
+                                    <h3>{{ group.label }}</h3>
+                                    <span class="skill-count">{{ group.skills|length }}</span>
+                                </div>
+
+                                {% for skill in group.skills %}
+                                    <div class="skill-item">
+                                        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                            <span class="skill-name">
+                                                {% if skill.icon %}<i class="bi {{ skill.icon }}"></i>{% endif %}{{ skill.name }}
+                                            </span>
+                                            <span class="skill-level">{{ skill.level }}%</span>
+                                        </div>
+                                        <div class="progress skill-progress" role="progressbar"
+                                             aria-label="{{ skill.name }}" aria-valuenow="{{ skill.level }}"
+                                             aria-valuemin="0" aria-valuemax="100">
+                                            <div class="progress-bar" style="width: {{ skill.level }}%"></div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state reveal">
+                    <span class="empty-state-icon"><i class="bi bi-lightning-charge"></i></span>
+                    <h3>Ko'nikmalar hali qo'shilmagan</h3>
+                    <p>Boshqaruv paneli orqali ko'nikmalaringizni qo'shing: texnologiya nomi, yo'nalishi va darajasi.</p>
+                    {% if user.is_staff %}
+                        <a href="{% url 'skill_create' %}" class="btn btn-brand mt-3"><i class="bi bi-plus-lg me-1"></i>Ko'nikma qo'shish</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- ================= ISHLAR ================= -->
+    <section class="section" id="projects">
+        <div class="container">
+            <div class="row align-items-end g-3 mb-5">
+                <div class="col-lg-8 reveal">
+                    <p class="section-kicker">03 — Tanlangan ishlar</p>
+                    <h2 class="section-title mb-0">So'nggi <span class="text-gradient-dark">loyihalarim</span></h2>
+                </div>
+                <div class="col-lg-4 reveal">
+                    <p class="section-note mb-lg-0">Har bir loyiha haqida qisqa ma'lumot, ishlatilgan texnologiyalar va havolalar.</p>
+                </div>
+            </div>
+
+            {% if projects %}
+                <div class="row g-4">
+                    {% for project in projects %}
+                        <div class="col-md-6 col-xl-4 reveal">
+                            <article class="project-card h-100">
+                                <div class="project-media">
+                                    {% if project.image %}
+                                        <img src="{{ project.image.url }}" alt="{{ project.title }}" loading="lazy">
+                                    {% else %}
+                                        <img src="{% static 'portfolio/img/project-placeholder.svg' %}" alt="{{ project.title }}" loading="lazy">
+                                    {% endif %}
+                                    {% if project.featured %}
+                                        <span class="project-flag"><i class="bi bi-star-fill"></i>Tanlangan</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="project-body">
+                                    <h3>{{ project.title }}</h3>
+                                    <p>{{ project.short_description }}</p>
+
+                                    {% if project.technology_list %}
+                                        <div class="tech-list">
+                                            {% for tech in project.technology_list %}
+                                                <span class="tech-chip">{{ tech }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+
+                                    <div class="project-actions">
+                                        <button type="button" class="btn btn-sm btn-dark-soft" data-bs-toggle="modal"
+                                                data-bs-target="#projectModal{{ project.pk }}">
+                                            Batafsil <i class="bi bi-arrow-up-right ms-1"></i>
+                                        </button>
+                                        {% if project.project_url %}
+                                            <a class="btn btn-sm btn-ghost" href="{{ project.project_url }}" target="_blank" rel="noopener noreferrer">
+                                                <i class="bi bi-box-arrow-up-right me-1"></i>Sayt
+                                            </a>
+                                        {% endif %}
+                                        {% if project.github_url %}
+                                            <a class="btn btn-sm btn-ghost" href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer">
+                                                <i class="bi bi-github me-1"></i>Kod
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state reveal">
+                    <span class="empty-state-icon"><i class="bi bi-folder2-open"></i></span>
+                    <h3>Ishlar hali qo'shilmagan</h3>
+                    <p>Boshqaruv paneli orqali bajargan loyihalaringizni qo'shing: rasm, tavsif, texnologiyalar va havolalar.</p>
+                    {% if user.is_staff %}
+                        <a href="{% url 'project_create' %}" class="btn btn-brand mt-3"><i class="bi bi-plus-lg me-1"></i>Ish qo'shish</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Loyihalar uchun "Batafsil" oynalari -->
+    {% for project in projects %}
+        <div class="modal fade" id="projectModal{{ project.pk }}" tabindex="-1"
+             aria-labelledby="projectModalLabel{{ project.pk }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+                <div class="modal-content project-modal">
+                    <div class="modal-header">
+                        <div>
+                            <p class="modal-kicker">Loyiha</p>
+                            <h2 class="modal-title fs-3" id="projectModalLabel{{ project.pk }}">{{ project.title }}</h2>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Yopish"></button>
+                    </div>
+                    <div class="modal-body">
+                        {% if project.image %}
+                            <img src="{{ project.image.url }}" class="project-modal-img" alt="{{ project.title }}">
+                        {% endif %}
+                        <p class="modal-lead">{{ project.short_description }}</p>
+                        <div class="modal-text">{{ project.description|linebreaks }}</div>
+
+                        {% if project.technology_list %}
+                            <div class="tech-list mt-4 mb-0">
+                                {% for tech in project.technology_list %}
+                                    <span class="tech-chip">{{ tech }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        {% if project.project_url or project.github_url %}
+                            <div class="d-flex flex-wrap gap-2 mt-4">
+                                {% if project.project_url %}
+                                    <a class="btn btn-brand btn-sm" href="{{ project.project_url }}" target="_blank" rel="noopener noreferrer">
+                                        <i class="bi bi-box-arrow-up-right me-1"></i>Jonli ko'rish
+                                    </a>
+                                {% endif %}
+                                {% if project.github_url %}
+                                    <a class="btn btn-ghost btn-sm" href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer">
+                                        <i class="bi bi-github me-1"></i>Kodni ko'rish
+                                    </a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+
+    <!-- ================= BOG'LANISH ================= -->
+    <section class="section pt-0" id="contact">
+        <div class="container">
+            <div class="contact-panel reveal">
+                <div class="row g-5 align-items-start">
+                    <div class="col-lg-5">
+                        <p class="section-kicker kicker-light">04 — Bog'lanish</p>
+                        <h2 class="section-title text-white">Biror g'oya bormi?<br><span class="text-gradient">Keling, gaplashamiz.</span></h2>
+                        <p class="contact-lead">Loyiha, hamkorlik yoki oddiy savol bo'lsa ham yozing. Xabaringizni albatta ko'rib chiqaman.</p>
+
+                        <ul class="contact-list">
+                            {% if profile.email %}
+                                <li>
+                                    <span class="contact-icon"><i class="bi bi-envelope"></i></span>
+                                    <span class="min-w-0">
+                                        <span class="contact-label">Email</span>
+                                        <a class="contact-value" href="mailto:{{ profile.email }}">{{ profile.email }}</a>
+                                    </span>
+                                </li>
+                            {% endif %}
+                            {% if profile.phone %}
+                                <li>
+                                    <span class="contact-icon"><i class="bi bi-telephone"></i></span>
+                                    <span class="min-w-0">
+                                        <span class="contact-label">Telefon</span>
+                                        <a class="contact-value" href="tel:{{ profile.phone }}">{{ profile.phone }}</a>
+                                    </span>
+                                </li>
+                            {% endif %}
+                            {% if profile.location %}
+                                <li>
+                                    <span class="contact-icon"><i class="bi bi-geo-alt"></i></span>
+                                    <span class="min-w-0">
+                                        <span class="contact-label">Joylashuv</span>
+                                        <span class="contact-value">{{ profile.location }}</span>
+                                    </span>
+                                </li>
+                            {% endif %}
+                            {% if not profile.email and not profile.phone and not profile.location %}
+                                <li>
+                                    <span class="contact-icon"><i class="bi bi-chat-dots"></i></span>
+                                    <span class="min-w-0">
+                                        <span class="contact-label">Aloqa</span>
+                                        <span class="contact-value">Forma orqali xabar yuboring</span>
+                                    </span>
+                                </li>
+                            {% endif %}
+                        </ul>
+
+                        {% include "portfolio/partials/socials.html" with profile=profile on_dark=True %}
+                    </div>
+
+                    <div class="col-lg-7">
+                        <div class="contact-form-card">
+                            <h3 class="h4 fw-bold mb-1">Xabar yuboring</h3>
+                            <p class="text-secondary small mb-4">Formani to'ldiring, men tez orada javob beraman.</p>
+
+                            {% if contact_form.non_field_errors %}
+                                <div class="alert alert-danger rounded-4 border-0 small">
+                                    {% for error in contact_form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <form method="post" action="{% url 'home' %}#contact" novalidate>
+                                {% csrf_token %}
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="{{ contact_form.name.id_for_label }}" class="form-label">Ismingiz <span class="req">*</span></label>
+                                        {{ contact_form.name }}
+                                        {% for error in contact_form.name.errors %}
+                                            <div class="invalid-feedback d-block">{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="{{ contact_form.email.id_for_label }}" class="form-label">Email <span class="req">*</span></label>
+                                        {{ contact_form.email }}
+                                        {% for error in contact_form.email.errors %}
+                                            <div class="invalid-feedback d-block">{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="{{ contact_form.subject.id_for_label }}" class="form-label">Mavzu <span class="req">*</span></label>
+                                        {{ contact_form.subject }}
+                                        {% for error in contact_form.subject.errors %}
+                                            <div class="invalid-feedback d-block">{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="{{ contact_form.message.id_for_label }}" class="form-label">Xabar <span class="req">*</span></label>
+                                        {{ contact_form.message }}
+                                        {% for error in contact_form.message.errors %}
+                                            <div class="invalid-feedback d-block">{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="col-12 d-flex flex-wrap align-items-center gap-3 pt-1">
+                                        <button type="submit" class="btn btn-brand btn-lg">
+                                            Xabarni yuborish <i class="bi bi-send ms-1"></i>
+                                        </button>
+                                        <small class="text-secondary">Ma'lumotlaringiz faqat men bilan bo'lishiladi.</small>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+{% endblock %}
+
+{% block extra_js %}
+    {% if scroll_to_contact %}
+        <script>
+            (function () {
+                var contact = document.getElementById("contact");
+                if (contact) {
+                    contact.scrollIntoView({ block: "start" });
+                }
+            })();
+        </script>
+    {% endif %}
+{% endblock %}

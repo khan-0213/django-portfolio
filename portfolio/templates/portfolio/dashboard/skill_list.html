@@ -1,0 +1,76 @@
+{% extends "portfolio/dashboard/base.html" %}
+
+{% block title %}Ko'nikmalar{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <p class="dash-eyebrow">Sayt mazmuni</p>
+        <h1 class="page-title">Ko'nikmalar</h1>
+        <p class="page-sub">Texnologiyalar va darajalarni qo'shing, tahrirlang yoki o'chiring. Ular saytning "Ko'nikmalar" bo'limida chiqadi.</p>
+    </div>
+    <a href="{% url 'skill_create' %}" class="btn btn-brand">
+        <i class="bi bi-plus-lg me-1"></i>Yangi ko'nikma
+    </a>
+</div>
+
+{% if skills %}
+    <div class="dash-card">
+        <div class="table-responsive">
+            <table class="table dash-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3 ps-sm-4">Ko'nikma</th>
+                        <th>Yo'nalish</th>
+                        <th>Daraja</th>
+                        <th>Tartib</th>
+                        <th class="text-end pe-3 pe-sm-4">Amallar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for skill in skills %}
+                        <tr>
+                            <td class="ps-3 ps-sm-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="icon-tile dash-icon-sm"><i class="bi {{ skill.icon|default:'bi-code-slash' }}"></i></span>
+                                    <span class="fw-bold">{{ skill.name }}</span>
+                                </div>
+                            </td>
+                            <td><span class="badge-soft badge-indigo">{{ skill.get_category_display }}</span></td>
+                            <td style="min-width: 165px;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress mini-progress flex-grow-1" role="progressbar" aria-label="{{ skill.name }}"
+                                         aria-valuenow="{{ skill.level }}" aria-valuemin="0" aria-valuemax="100">
+                                        <div class="progress-bar" style="width: {{ skill.level }}%"></div>
+                                    </div>
+                                    <span class="mini-level">{{ skill.level }}%</span>
+                                </div>
+                            </td>
+                            <td>{{ skill.order }}</td>
+                            <td class="text-end pe-3 pe-sm-4 text-nowrap">
+                                <a href="{% url 'skill_edit' skill.pk %}" class="icon-btn" aria-label="{{ skill.name }} ko'nikmasini tahrirlash" title="Tahrirlash">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form method="post" action="{% url 'skill_delete' skill.pk %}" class="d-inline"
+                                      onsubmit="return confirm('Bu ko\'nikmani o\'chirmoqchimisiz?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="icon-btn icon-btn-danger" aria-label="{{ skill.name }} ko'nikmasini o'chirish" title="O'chirish">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="dash-card dash-empty">
+        <span class="dash-empty-icon"><i class="bi bi-lightning-charge"></i></span>
+        <h3>Hali ko'nikma qo'shilmagan</h3>
+        <p>Birinchi ko'nikmangizni qo'shing: masalan, Django, Python yoki Bootstrap 5.</p>
+        <a href="{% url 'skill_create' %}" class="btn btn-brand btn-sm"><i class="bi bi-plus-lg me-1"></i>Ko'nikma qo'shish</a>
+    </div>
+{% endif %}
+{% endblock %}

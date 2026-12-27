@@ -1,0 +1,152 @@
+{% extends "portfolio/dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Umumiy ko'rinish{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <p class="dash-eyebrow">Umumiy ko'rinish</p>
+        <h1 class="page-title">Salom, {{ request.user.get_full_name|default:request.user.username }}!</h1>
+        <p class="page-sub">Sayt mazmunini shu yerdan boshqarasiz. Saqlangan o'zgarishlar darhol saytda ko'rinadi.</p>
+    </div>
+    <a href="{% url 'profile_edit' %}" class="btn btn-brand">
+        <i class="bi bi-pencil-square me-1"></i>Profilni tahrirlash
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="dash-stat">
+            <span class="dash-stat-icon is-indigo"><i class="bi bi-collection"></i></span>
+            <span class="min-w-0">
+                <span class="dash-stat-number">{{ project_count }}</span>
+                <span class="dash-stat-label">Ishlar</span>
+            </span>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="dash-stat">
+            <span class="dash-stat-icon is-violet"><i class="bi bi-lightning-charge"></i></span>
+            <span class="min-w-0">
+                <span class="dash-stat-number">{{ skill_count }}</span>
+                <span class="dash-stat-label">Ko'nikmalar</span>
+            </span>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="dash-stat">
+            <span class="dash-stat-icon is-amber"><i class="bi bi-envelope-open"></i></span>
+            <span class="min-w-0">
+                <span class="dash-stat-number">{{ unread_count }}</span>
+                <span class="dash-stat-label">O'qilmagan xabar</span>
+            </span>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="dash-stat">
+            <span class="dash-stat-icon is-green"><i class="bi bi-chat-left-text"></i></span>
+            <span class="min-w-0">
+                <span class="dash-stat-number">{{ message_count }}</span>
+                <span class="dash-stat-label">Jami xabar</span>
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="dash-card h-100">
+            <div class="dash-card-head">
+                <h2>Oxirgi ishlar</h2>
+                <a href="{% url 'project_list' %}" class="dash-link-mini">Barchasi <i class="bi bi-arrow-right"></i></a>
+            </div>
+
+            {% if recent_projects %}
+                <div class="table-responsive">
+                    <table class="table dash-table align-middle mb-0">
+                        <tbody>
+                            {% for project in recent_projects %}
+                                <tr>
+                                    <td class="ps-3 ps-sm-4" style="width: 96px;">
+                                        {% if project.image %}
+                                            <img src="{{ project.image.url }}" class="table-thumb" alt="{{ project.title }}">
+                                        {% else %}
+                                            <img src="{% static 'portfolio/img/project-placeholder.svg' %}" class="table-thumb" alt="{{ project.title }}">
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold">{{ project.title }}</div>
+                                        <small class="text-secondary">{{ project.short_description|truncatechars:58 }}</small>
+                                    </td>
+                                    <td class="d-none d-sm-table-cell">
+                                        {% if project.featured %}
+                                            <span class="badge-soft badge-amber"><i class="bi bi-star-fill me-1"></i>Tanlangan</span>
+                                        {% else %}
+                                            <span class="badge-soft badge-slate">Oddiy</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end pe-3 pe-sm-4">
+                                        <a href="{% url 'project_edit' project.pk %}" class="icon-btn" aria-label="{{ project.title }} ishini tahrirlash">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="dash-empty">
+                    <span class="dash-empty-icon"><i class="bi bi-collection"></i></span>
+                    <h3>Hali ish qo'shilmagan</h3>
+                    <p>Bajargan loyihalaringizni qo'shing: rasm, tavsif, texnologiyalar va havolalar.</p>
+                    <a href="{% url 'project_create' %}" class="btn btn-brand btn-sm"><i class="bi bi-plus-lg me-1"></i>Ish qo'shish</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-xl-5">
+        <div class="dash-card h-100">
+            <div class="dash-card-head">
+                <h2>Oxirgi xabarlar</h2>
+                <a href="{% url 'message_list' %}" class="dash-link-mini">Barchasi <i class="bi bi-arrow-right"></i></a>
+            </div>
+
+            {% if recent_messages %}
+                <div class="message-preview-list">
+                    {% for item in recent_messages %}
+                        <a href="{% url 'message_list' %}#message{{ item.pk }}" class="message-preview {% if not item.is_read %}is-unread{% endif %}">
+                            <span class="d-flex justify-content-between align-items-center gap-2">
+                                <strong class="text-truncate">{{ item.name }}</strong>
+                                <small>{{ item.created_at|date:"d.m.Y H:i" }}</small>
+                            </span>
+                            <span class="message-preview-subject">{{ item.subject }}</span>
+                            <span class="message-preview-text">{{ item.message|truncatechars:100 }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="dash-empty">
+                    <span class="dash-empty-icon"><i class="bi bi-chat-dots"></i></span>
+                    <h3>Hali xabar yo'q</h3>
+                    <p>Saytdagi aloqa formasi orqali kelgan xabarlar shu yerda ko'rinadi.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="dash-card mt-4">
+    <div class="dash-card-head">
+        <h2>Tezkor havolalar</h2>
+    </div>
+    <div class="dash-card-body d-flex flex-wrap gap-2">
+        <a href="{% url 'project_create' %}" class="btn btn-dark-soft btn-sm"><i class="bi bi-plus-lg me-1"></i>Yangi ish</a>
+        <a href="{% url 'skill_create' %}" class="btn btn-ghost btn-sm"><i class="bi bi-plus-lg me-1"></i>Yangi ko'nikma</a>
+        <a href="{% url 'profile_edit' %}" class="btn btn-ghost btn-sm"><i class="bi bi-image me-1"></i>Rasm va profil</a>
+        <a href="{% url 'message_list' %}" class="btn btn-ghost btn-sm"><i class="bi bi-chat-left-text me-1"></i>Xabarlar</a>
+    </div>
+</div>
+{% endblock %}

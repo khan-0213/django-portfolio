@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Django
+db.sqlite3
+staticfiles/
+media/*
+!media/profile/
+!media/projects/
+media/profile/*
+!media/profile/.gitkeep
+media/projects/*
+!media/projects/.gitkeep
+
+# Muhit va tahrirchi fayllari
+.env
+.DS_Store
+.idea/
+.vscode/

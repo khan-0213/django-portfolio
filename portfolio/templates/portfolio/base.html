@@ -1,0 +1,129 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{% block meta_description %}{{ site_profile.full_name|default:'Portfolio' }} — {{ site_profile.role|default:'Django dasturchi' }}. Men haqimda, ko'nikmalar, bajargan ishlar va aloqa.{% endblock %}">
+    <meta name="theme-color" content="#0b1120">
+    <title>{% block title %}{{ site_profile.full_name|default:"Portfolio" }}{% if site_profile.role %} — {{ site_profile.role }}{% endif %}{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'portfolio/css/style.css' %}">
+    <script>document.documentElement.classList.add('js');</script>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#main">Asosiy qismga o'tish</a>
+
+    <nav class="navbar navbar-expand-lg navbar-dark site-nav sticky-top" id="siteNav">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}#home">
+                <span class="brand-mark">{{ site_profile.full_name|default:"P"|slice:":1" }}</span>
+                <span class="brand-text">{{ site_profile.full_name|default:"Portfolio" }}</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Menyuni ochish">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav mx-lg-auto">
+                    <li class="nav-item"><a class="nav-link" href="#home">Bosh sahifa</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#about">Men haqimda</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#skills">Ko'nikmalar</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#projects">Ishlarim</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact">Bog'lanish</a></li>
+                </ul>
+                <div class="d-flex flex-column flex-lg-row gap-2 mt-3 mt-lg-0">
+                    {% if user.is_staff %}
+                        <a class="btn btn-brand btn-sm" href="{% url 'dashboard' %}">
+                            <i class="bi bi-sliders me-1"></i>Boshqaruv
+                        </a>
+                    {% else %}
+                        <a class="btn btn-brand btn-sm" href="#contact">
+                            Bog'lanish <i class="bi bi-arrow-up-right ms-1"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    {% if messages %}
+        <div class="flash-stack" aria-live="polite">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                    <div class="d-flex align-items-start gap-2">
+                        <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill{% elif message.tags == 'danger' %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %} mt-1"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Yopish"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    <footer class="site-footer">
+        <div class="container position-relative">
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <a class="footer-brand d-inline-flex align-items-center gap-2 text-decoration-none" href="{% url 'home' %}#home">
+                        <span class="brand-mark">{{ site_profile.full_name|default:"P"|slice:":1" }}</span>
+                        <span>{{ site_profile.full_name|default:"Portfolio" }}</span>
+                    </a>
+                    <p class="footer-about mt-3">
+                        {% if site_profile.tagline %}{{ site_profile.tagline }}{% else %}Shaxsiy portfolio: men haqimda, ko'nikmalar va bajargan ishlar.{% endif %}
+                    </p>
+                    {% include "portfolio/partials/socials.html" with profile=site_profile on_dark=True %}
+                </div>
+                <div class="col-6 col-lg-3 offset-lg-1">
+                    <h6 class="footer-title">Sahifalar</h6>
+                    <ul class="footer-links">
+                        <li><a href="#home">Bosh sahifa</a></li>
+                        <li><a href="#about">Men haqimda</a></li>
+                        <li><a href="#skills">Ko'nikmalar</a></li>
+                        <li><a href="#projects">Ishlarim</a></li>
+                        <li><a href="#contact">Bog'lanish</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <h6 class="footer-title">Aloqa</h6>
+                    <ul class="footer-links">
+                        {% if site_profile.email %}
+                            <li><a href="mailto:{{ site_profile.email }}">{{ site_profile.email }}</a></li>
+                        {% endif %}
+                        {% if site_profile.phone %}
+                            <li><a href="tel:{{ site_profile.phone }}">{{ site_profile.phone }}</a></li>
+                        {% endif %}
+                        {% if site_profile.location %}
+                            <li><span class="footer-text">{{ site_profile.location }}</span></li>
+                        {% endif %}
+                        <li><a href="#contact">Xabar yuborish</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>&copy; {% now "Y" %} {{ site_profile.full_name|default:"Portfolio" }}. Barcha huquqlar himoyalangan.</span>
+                <span class="d-flex align-items-center gap-3">
+                    <span>Django + Bootstrap 5</span>
+                    {% if user.is_staff %}
+                        <a href="{% url 'dashboard' %}"><i class="bi bi-sliders me-1"></i>Boshqaruv</a>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'portfolio/js/main.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

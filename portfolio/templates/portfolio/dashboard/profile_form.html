@@ -1,0 +1,54 @@
+{% extends "portfolio/dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Profilni tahrirlash{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <a href="{% url 'dashboard' %}" class="dash-back"><i class="bi bi-arrow-left me-1"></i>Boshqaruvga qaytish</a>
+        <h1 class="page-title">Profilni tahrirlash</h1>
+        <p class="page-sub">Bosh sahifadagi rasm, ism, matnlar va aloqa ma'lumotlari shu yerdan o'zgaradi.</p>
+    </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="dash-card dash-form-card" novalidate>
+    {% csrf_token %}
+
+    <div class="dash-card-body">
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger rounded-4 border-0">
+                {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+            </div>
+        {% endif %}
+
+        <h2 class="form-section-title"><i class="bi bi-person-badge me-2"></i>Asosiy ma'lumotlar</h2>
+        <div class="row g-3">
+            {% for field in form %}
+                {% if field.name == "photo" %}
+                    <div class="col-12">
+                        <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                            <img id="profilePhotoPreview" class="image-preview image-preview-round"
+                                 src="{% if form.instance.photo %}{{ form.instance.photo.url }}{% else %}{% static 'portfolio/img/avatar-placeholder.svg' %}{% endif %}"
+                                 alt="Profil rasmi">
+                            <div class="small text-secondary preview-note">
+                                <strong class="d-block text-dark mb-1">Rasmni almashtirish</strong>
+                                Yangi rasm tanlasangiz, u darhol shu yerda ko'rinadi. Vertikal (4:5) portret rasm eng yaxshi chiqadi.
+                                Saqlash tugmasini bosishni unutmang.
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+                {% include "portfolio/dashboard/_field.html" with field=field %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="dash-form-actions">
+        <a href="{% url 'dashboard' %}" class="btn btn-ghost">Bekor qilish</a>
+        <button type="submit" class="btn btn-brand">
+            <i class="bi bi-check2 me-1"></i>O'zgarishlarni saqlash
+        </button>
+    </div>
+</form>
+{% endblock %}

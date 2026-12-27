@@ -1,0 +1,73 @@
+{% extends "portfolio/dashboard/base.html" %}
+
+{% block title %}Xabarlar{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <p class="dash-eyebrow">Aloqa</p>
+        <h1 class="page-title">
+            Xabarlar
+            {% if unread_count %}<span class="badge-soft badge-amber align-middle ms-2">{{ unread_count }} ta yangi</span>{% endif %}
+        </h1>
+        <p class="page-sub">Saytdagi aloqa formasi orqali kelgan xabarlar. O'qilgan deb belgilang yoki keraksiz xabarni o'chiring.</p>
+    </div>
+</div>
+
+{% if messages_list %}
+    <div class="d-flex flex-column gap-3">
+        {% for item in messages_list %}
+            <article class="message-card {% if not item.is_read %}is-unread{% endif %}" id="message{{ item.pk }}">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                    <div class="min-w-0">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <h2 class="message-subject">{{ item.subject }}</h2>
+                            {% if not item.is_read %}
+                                <span class="badge-soft badge-amber">Yangi</span>
+                            {% else %}
+                                <span class="badge-soft badge-slate">O'qilgan</span>
+                            {% endif %}
+                        </div>
+                        <div class="message-meta">
+                            <span><i class="bi bi-person me-1"></i>{{ item.name }}</span>
+                            <a href="mailto:{{ item.email }}"><i class="bi bi-envelope me-1"></i>{{ item.email }}</a>
+                            <span><i class="bi bi-clock me-1"></i>{{ item.created_at|date:"d.m.Y, H:i" }}</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <form method="post" action="{% url 'message_toggle' item.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-ghost">
+                                {% if item.is_read %}
+                                    <i class="bi bi-envelope me-1"></i>O'qilmagan deb belgilash
+                                {% else %}
+                                    <i class="bi bi-envelope-open me-1"></i>O'qilgan deb belgilash
+                                {% endif %}
+                            </button>
+                        </form>
+                        <form method="post" action="{% url 'message_delete' item.pk %}"
+                              onsubmit="return confirm('Bu xabarni o\'chirmoqchimisiz?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" aria-label="Xabarni o'chirish">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="message-text">{{ item.message|linebreaks }}</div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="dash-card dash-empty">
+        <span class="dash-empty-icon"><i class="bi bi-chat-dots"></i></span>
+        <h3>Hali xabar yo'q</h3>
+        <p>Kimdir saytdagi forma orqali yozganda, xabar shu yerda paydo bo'ladi.</p>
+        <a href="{% url 'home' %}#contact" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
+            <i class="bi bi-box-arrow-up-right me-1"></i>Aloqa formasini ko'rish
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

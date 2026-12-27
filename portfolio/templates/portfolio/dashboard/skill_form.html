@@ -1,0 +1,45 @@
+{% extends "portfolio/dashboard/base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <a href="{% url 'skill_list' %}" class="dash-back"><i class="bi bi-arrow-left me-1"></i>Ko'nikmalarga qaytish</a>
+        <h1 class="page-title">{{ title }}</h1>
+        <p class="page-sub">Nomi, yo'nalishi, darajasi va tartibini kiriting. Ikonka uchun Bootstrap Icons klassidan foydalaning.</p>
+    </div>
+</div>
+
+<form method="post" class="dash-card dash-form-card" novalidate>
+    {% csrf_token %}
+
+    <div class="dash-card-body">
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger rounded-4 border-0">
+                {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+            </div>
+        {% endif %}
+
+        <h2 class="form-section-title"><i class="bi bi-lightning-charge me-2"></i>Ko'nikma ma'lumotlari</h2>
+        <div class="row g-3">
+            {% for field in form %}
+                {% include "portfolio/dashboard/_field.html" with field=field %}
+            {% endfor %}
+        </div>
+
+        <div class="form-hint mt-4">
+            <i class="bi bi-info-circle me-1"></i>
+            Ikonka misollari: <code>bi-code-slash</code>, <code>bi-filetype-py</code>, <code>bi-database</code>,
+            <code>bi-bootstrap</code>, <code>bi-git</code>. To'liq ro'yxat: icons.getbootstrap.com
+        </div>
+    </div>
+
+    <div class="dash-form-actions">
+        <a href="{% url 'skill_list' %}" class="btn btn-ghost">Bekor qilish</a>
+        <button type="submit" class="btn btn-brand">
+            <i class="bi bi-check2 me-1"></i>{{ submit_label }}
+        </button>
+    </div>
+</form>
+{% endblock %}
