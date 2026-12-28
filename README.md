@@ -149,3 +149,4 @@ python manage.py test portfolio
 ```
 
 Testlar ommaviy sahifa, aloqa formasi (honeypot va cheklov), ruxsatlar (anonim, oddiy foydalanuvchi, egasi), kirish cheklovi, profil/rasm, ko'nikma va ish CRUD amallari, rasm hajmi chegarasi, eskirgan fayllarni tozalash, sahifalash, 404/robots/sitemap sahifalarini tekshiradi (jami 32 ta test).
+# django-portfolio
