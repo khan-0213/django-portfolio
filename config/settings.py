@@ -42,6 +42,14 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+# HTTPS orqali (masalan, Nginx ortida) forma yuborish uchun ishonchli domenlar.
+# Misol: DJANGO_CSRF_TRUSTED_ORIGINS=https://domeningiz.uz,https://www.domeningiz.uz
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
 
 # ---------------------------------------------------------------------------
 # Ishlab chiqish (production) xavfsizlik sozlamalari
