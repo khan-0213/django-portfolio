@@ -1359,6 +1359,16 @@ a.contact-value:hover {
     color: #ffffff;
 }
 
+.footer-bottom a.footer-owner-link {
+    opacity: .45;
+    transition: opacity .2s ease, color .2s ease;
+}
+
+.footer-bottom a.footer-owner-link:hover,
+.footer-bottom a.footer-owner-link:focus-visible {
+    opacity: 1;
+}
+
 /* ---------- Xabarlar (flash) ---------- */
 
 .flash-stack {

@@ -128,6 +128,8 @@
                     <span>Django + Bootstrap 5</span>
                     {% if user.is_staff %}
                         <a href="{% url 'dashboard' %}"><i class="bi bi-sliders me-1"></i>Boshqaruv</a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="footer-owner-link" title="Egasi uchun kirish" aria-label="Egasi uchun kirish"><i class="bi bi-lock"></i></a>
                     {% endif %}
                 </span>
             </div>

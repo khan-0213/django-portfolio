@@ -100,6 +100,12 @@ class PublicPageTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Faqat sayt egasi uchun")
 
+    def test_footer_shows_subtle_login_link_for_anonymous_visitor(self):
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'href="{reverse("login")}"')
+        self.assertNotContains(response, f'href="{reverse("dashboard")}"')
+
 
 class OwnerAccessTests(TestCase):
     @classmethod
