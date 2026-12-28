@@ -20,4 +20,6 @@ urlpatterns = [
     path("boshqaruv/xabarlar/", views.message_list, name="message_list"),
     path("boshqaruv/xabarlar/<int:pk>/holat/", views.message_toggle, name="message_toggle"),
     path("boshqaruv/xabarlar/<int:pk>/o'chirish/", views.message_delete, name="message_delete"),
+    path("robots.txt", views.robots_txt, name="robots_txt"),
+    path("sitemap.xml", views.sitemap_xml, name="sitemap_xml"),
 ]

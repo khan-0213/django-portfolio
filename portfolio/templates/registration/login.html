@@ -48,6 +48,14 @@
                 <h2>Xush kelibsiz!</h2>
                 <p class="auth-sub">Boshqaruv paneliga kirish uchun ma'lumotlaringizni kiriting.</p>
 
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags|default:'info' }} rounded-4 border-0 small" role="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
                 {% if form.non_field_errors %}
                     <div class="alert alert-danger rounded-4 border-0 small" role="alert">
                         {% for error in form.non_field_errors %}

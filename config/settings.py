@@ -3,15 +3,28 @@ Django settings for the portfolio project.
 """
 
 import os
+import sys
 from pathlib import Path
 
 from django.contrib.messages import constants as message_constants
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# `manage.py test` ishga tushirilgani aniqlanadi (deploy sozlamalari testlarga
+# xalaqit bermasin, masalan SECURE_SSL_REDIRECT).
+IS_TESTING = "test" in sys.argv
+
 
 def env_bool(name, default=False):
     return os.environ.get(name, str(default)).lower() in {"1", "true", "yes", "on"}
+
+
+def env_int(name, default):
+    """Muhit o'zgaruvchisini butun songa o'giradi (xato bo'lsa default)."""
+    try:
+        return int(os.environ.get(name, default))
+    except (TypeError, ValueError):
+        return default
 
 
 # SECURITY WARNING: keep the secret key used in production secret!
@@ -28,6 +41,25 @@ ALLOWED_HOSTS = [
     for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
     if host.strip()
 ]
+
+
+# ---------------------------------------------------------------------------
+# Ishlab chiqish (production) xavfsizlik sozlamalari
+# DEBUG=True (ishlab chiqish) da bu sozlamalar o'chiriladi.
+# ---------------------------------------------------------------------------
+
+if not DEBUG and not IS_TESTING:
+    # Barcha so'rovlar HTTPS ga yo'naltirilsin (reverse proxy ortida ishlasa
+    # DJANGO_TRUST_PROXY=1 qiling).
+    SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", True)
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = env_int("DJANGO_HSTS_SECONDS", 31536000)
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    if env_bool("DJANGO_TRUST_PROXY", True):
+        # Nginx kabi reverse proxy orqali ishlaganda.
+        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 
 # Application definition
@@ -85,6 +117,29 @@ DATABASES = {
 }
 
 
+# Kesh: cheklov hisoblagichi (login, aloqa formasi) uchun ishlatiladi.
+# Ishlab chiqishda Redis kabi kuchliroq keshga o'tkazsa bo'ladi.
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "portfolio-cache",
+    }
+}
+
+
+# Cheklovlar: spambot va brute-force himoyasi
+
+LOGIN_RATE_LIMIT = env_int("DJANGO_LOGIN_RATE_LIMIT", 8)  # muvaffaqiyatsiz urinish
+LOGIN_RATE_WINDOW = env_int("DJANGO_LOGIN_RATE_WINDOW", 300)  # soniya
+
+CONTACT_RATE_LIMIT = env_int("CONTACT_RATE_LIMIT", 10)  # xabar (soatiga, bir IP)
+CONTACT_RATE_WINDOW = env_int("CONTACT_RATE_WINDOW", 3600)  # soniya
+
+# Yuklanadigan rasmning maksimal hajmi (bayt)
+MAX_UPLOAD_IMAGE_SIZE = env_int("DJANGO_MAX_IMAGE_SIZE", 5 * 1024 * 1024)
+
+
 # Password validation
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -134,12 +189,26 @@ MESSAGE_TAGS = {
 }
 
 
-# Email (aloqa formasi hozircha bazaga saqlanadi; kerak bo'lsa sozlanadi)
+# Email (Django 6.1 MAILERS API). Sozlamalar EMAIL_* muhit o'zgaruvchilaridan
+# o'qiladi. Aloqa formasidan kelgan xabar egasiga email xabarnoma yuborish uchun
+# CONTACT_NOTIFY_EMAIL ni to'ldiring (bo'sh qolsa — xabar faqat panelga saqlanadi).
+
+CONTACT_NOTIFY_EMAIL = os.environ.get("CONTACT_NOTIFY_EMAIL", "").strip()
 
 MAILERS = {
     "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": os.environ.get("EMAIL_HOST", "localhost"),
+            "port": env_int("EMAIL_PORT", 587),
+            "username": os.environ.get("EMAIL_USERNAME", ""),
+            "password": os.environ.get("EMAIL_PASSWORD", ""),
+            "use_tls": env_bool("EMAIL_USE_TLS", True),
+            "timeout": env_int("EMAIL_TIMEOUT", 10),
+        },
     },
 }
+
+DEFAULT_FROM_EMAIL = os.environ.get("EMAIL_FROM", "portfolio@localhost")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

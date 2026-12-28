@@ -1,0 +1,29 @@
+{% extends "portfolio/base.html" %}
+
+{% block robots %}noindex, nofollow{% endblock %}
+{% block title %}Sahifa topilmadi{% endblock %}
+{% block meta_description %}Sahifa topilmadi. Bosh sahifaga qaytishingiz mumkin.{% endblock %}
+{% block og_title %}Sahifa topilmadi{% endblock %}
+{% block og_description %}Sahifa topilmadi.{% endblock %}
+
+{% block content %}
+<main id="main">
+    <section class="section">
+        <div class="container">
+            <div class="empty-state">
+                <span class="empty-state-icon"><i class="bi bi-compass"></i></span>
+                <h3>404 — Sahifa topilmadi</h3>
+                <p>Siz qidirgan sahifa o'chirilgan yoki manzil noto'g'ri yozilgan bo'lishi mumkin.</p>
+                <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+                    <a href="{% url 'home' %}" class="btn btn-brand">
+                        <i class="bi bi-house me-1"></i>Bosh sahifaga qaytish
+                    </a>
+                    <a href="{% url 'home' %}#projects" class="btn btn-outline-dark">
+                        <i class="bi bi-collection me-1"></i>Ishlarim
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock %}

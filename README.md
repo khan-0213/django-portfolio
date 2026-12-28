@@ -8,10 +8,12 @@ Sayt mazmunini faqat egasi boshqaradi. Ro'yxatdan o'tish yo'q.
 - Bir sahifali zamonaviy dizayn: hero (rasm bilan), men haqimda, ko'nikmalar, ishlar, aloqa.
 - **Profil:** rasm, ism, kasb, shior, "men haqimda" matni, email, telefon, joylashuv, GitHub, Telegram, LinkedIn, Instagram.
 - **Ko'nikmalar:** nom, yo'nalish, daraja (0–100), ikonka va tartib. Saytda progress ko'rinishida chiqadi.
-- **Ishlar:** rasm, qisqa va to'liq tavsif, texnologiyalar, jonli havola, GitHub havolasi, "Tanlangan" belgisi, tartib. Saytda karta va "Batafsil" oynasi chiqadi.
-- **Aloqa formasi:** xabarlar bazaga saqlanadi. Panelda o'qish, o'qilgan deb belgilash va o'chirish mumkin.
-- **Boshqaruv paneli:** `/boshqaruv/` — faqat egasi (staff/superuser) uchun. Django admin ham mavjud: `/admin/`.
+- **Ishlar:** rasm, qisqa va to'liq tavsif, texnologiyalar, jonli havola, GitHub havolasi, "Tanlangan" belgisi, tartib. Saytda karta va "Batafsil" oynasi chiqadi. Oyna ichida **loyiha havolasi ham ko'rinadi** — uni bosib loyihani to'g'ridan-to'g'ri ochish mumkin.
+- **Aloqa formasi:** xabarlar bazaga saqlanadi. Panelda o'qish, o'qilgan deb belgilash va o'chirish mumkin. `CONTACT_NOTIFY_EMAIL` sozlangan bo'lsa, egasiga email xabarnoma ham yuboriladi.
+- **Boshqaruv paneli:** `/boshqaruv/` — faqat egasi (staff/superuser) uchun. Django admin ham mavjud: `/admin/`. Ro'yxatlar (xabar, ish, ko'nikma) sahifalangan.
 - **Ruxsatlar:** anonim foydalanuvchi kirish sahifasiga yo'naltiriladi, oddiy (staff bo'lmagan) foydalanuvchi 403 oladi.
+- **Xavfsizlik:** aloqa formasida honeypot va spam cheklov, kirish oynasida brute-force himoyasi, rasm hajmi chegarasi (5 MB), `DEBUG=False` da HTTPS/cookie himoyalari.
+- **SEO:** `robots.txt`, `sitemap.xml`, Open Graph/Twitter teglari, favicon, alohida 404 va 500 sahifalari.
 - Mobil qurilmalarga moslashgan. Bootstrap 5, Bootstrap Icons va Plus Jakarta Sans shrifti CDN orqali ulanadi.
 
 ## Tez ishga tushirish
@@ -65,7 +67,7 @@ Vertikal (4:5) portret rasm eng yaxshi chiqadi. Rasm yuklash uchun `Pillow` o'rn
 Qolgan bo'limlar:
 
 - **Ko'nikmalar** → `Yangi ko'nikma`. Har bir ko'nikma uchun yo'nalish, daraja va Bootstrap Icons ikonkasini tanlang.
-- **Ishlarim** → `Yangi ish`. Rasm, qisqa tavsif, to'liq tavsif, texnologiyalar (vergul bilan) va havolalarni kiriting.
+- **Ishlarim** → `Yangi ish`. Rasm, qisqa tavsif, to'liq tavsif, texnologiyalar (vergul bilan) va havolalarni kiriting. `Jonli havola` kiritilsa, ro'yxatda va saytning "Batafsil" oynasida loyihani ochish uchun havola paydo bo'ladi.
 - **Xabarlar** → aloqa formasi orqali kelgan xabarlar. O'qilgan deb belgilash yoki o'chirish mumkin.
 
 ## Namunaviy ma'lumotlar haqida
@@ -89,18 +91,32 @@ Asosiy sozlamalar `config/settings.py` da:
 - `LANGUAGE_CODE = "uz"`, `TIME_ZONE = "Asia/Tashkent"`.
 - `LOGIN_URL = "login"`, `LOGIN_REDIRECT_URL = "dashboard"`, `LOGOUT_REDIRECT_URL = "home"`.
 - Rasm va fayllar: `media/profile/`, `media/projects/`.
-- Muhit o'zgaruvchilari: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`.
+- Cheklovlar: `LOGIN_RATE_LIMIT` (kirish), `CONTACT_RATE_LIMIT` (aloqa formasi), `MAX_UPLOAD_IMAGE_SIZE` (rasm hajmi).
+- Email: `MAILERS` sozlamasi `EMAIL_*` muhit o'zgaruvchilaridan o'qiladi.
+
+Barcha muhit o'zgaruvchilari `.env.example` faylida yozilgan. Uni nusxalab o'zingiznikini `qiling`:
+
+| O'zgaruvchi | Vazifasi |
+| --- | --- |
+| `DJANGO_SECRET_KEY` | Ishlab chiqish kaliti (boshqasiga almashtiring!) |
+| `DJANGO_DEBUG` | `True` — ishlab chiqish, `False` — internetga chiqarish |
+| `DJANGO_ALLOWED_HOSTS` | Domenlar (vergul bilan) |
+| `DJANGO_SECURE_SSL_REDIRECT` | HTTPS ga majburiy yo'naltirish (production) |
+| `CONTACT_NOTIFY_EMAIL` | Bo'sh emas bo'lsa, yangi xabar haqida email keladi |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USERNAME`, `EMAIL_PASSWORD`, `EMAIL_USE_TLS`, `EMAIL_FROM` | SMTP sozlamalari |
+| `DJANGO_LOGIN_RATE_LIMIT`, `CONTACT_RATE_LIMIT`, `DJANGO_MAX_IMAGE_SIZE` | Cheklovlar |
 
 Ishlab chiqishda `DEBUG=True`. Internetga chiqarishdan oldin:
 
 1. `DJANGO_DEBUG=False` qiling.
 2. Yangi `DJANGO_SECRET_KEY` o'rnating.
 3. `DJANGO_ALLOWED_HOSTS` ga domeningizni yozing.
-4. `python manage.py collectstatic` va `python manage.py migrate` ni bajaring.
-5. `media/` va `staticfiles/` papkalarini veb-server orqali uzating.
-6. HTTPS dan foydalaning.
+4. `python manage.py check --deploy` ni o'tkazing (ogohlantirish bo'lmasligi kerak).
+5. `python manage.py collectstatic` va `python manage.py migrate` ni bajaring.
+6. `media/` va `staticfiles/` papkalarini veb-server (yoki WhiteNoise) orqali uzating.
+7. HTTPS dan foydalaning (`DJANGO_SECURE_SSL_REDIRECT`, HSTS va secure cookie'lar `DEBUG=False` da avtomatik yoqiladi).
 
-Eslatma: aloqa formasi xabarlari emailga yuborilmaydi, ular panelda saqlanadi.
+Eslatma: aloqa formasi xabarlari avvalo panelda saqlanadi. `CONTACT_NOTIFY_EMAIL` va `EMAIL_*` sozlangan bo'lsa, egasiga email xabarnoma ham yuboriladi.
 
 ## Loyiha tuzilishi
 
@@ -111,8 +127,8 @@ portfolio/
 ├── portfolio/              # Asosiy ilova
 │   ├── management/commands/seed_demo.py
 │   ├── migrations/
-│   ├── static/portfolio/   # CSS, JS, SVG placeholder'lar
-│   ├── templates/          # Ommaviy sahifa, panel, login
+│   ├── static/portfolio/   # CSS, JS, favicon, SVG placeholder'lar
+│   ├── templates/          # Ommaviy sahifa, panel, login, 404, 500, sitemap
 │   ├── admin.py
 │   ├── context_processors.py
 │   ├── forms.py
@@ -120,6 +136,7 @@ portfolio/
 │   ├── tests.py
 │   ├── urls.py
 │   └── views.py
+├── .env.example            # Muhit o'zgaruvchilari namunasi
 ├── manage.py
 ├── requirements.txt
 └── README.md
@@ -131,4 +148,4 @@ portfolio/
 python manage.py test portfolio
 ```
 
-Testlar ommaviy sahifa, aloqa formasi, ruxsatlar (anonim, oddiy foydalanuvchi, egasi), profil/rasm, ko'nikma va ish CRUD amallari hamda xabarlarni tekshiradi.
+Testlar ommaviy sahifa, aloqa formasi (honeypot va cheklov), ruxsatlar (anonim, oddiy foydalanuvchi, egasi), kirish cheklovi, profil/rasm, ko'nikma va ish CRUD amallari, rasm hajmi chegarasi, eskirgan fayllarni tozalash, sahifalash, 404/robots/sitemap sahifalarini tekshiradi (jami 32 ta test).

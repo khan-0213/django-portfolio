@@ -307,7 +307,7 @@
                     </div>
                     <div class="modal-body">
                         {% if project.image %}
-                            <img src="{{ project.image.url }}" class="project-modal-img" alt="{{ project.title }}">
+                            <img src="{{ project.image.url }}" class="project-modal-img" alt="{{ project.title }}" loading="lazy">
                         {% endif %}
                         <p class="modal-lead">{{ project.short_description }}</p>
                         <div class="modal-text">{{ project.description|linebreaks }}</div>
@@ -321,10 +321,43 @@
                         {% endif %}
 
                         {% if project.project_url or project.github_url %}
+                            <div class="row g-3 mt-3">
+                                {% if project.project_url %}
+                                    <div class="col-md-6">
+                                        <div class="info-card h-100">
+                                            <span class="info-icon"><i class="bi bi-box-arrow-up-right"></i></span>
+                                            <span class="min-w-0">
+                                                <span class="info-label">Loyiha havolasi</span>
+                                                <a class="info-value" href="{{ project.project_url }}"
+                                                   target="_blank" rel="noopener noreferrer">
+                                                    {{ project.project_url }}
+                                                </a>
+                                            </span>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                {% if project.github_url %}
+                                    <div class="col-md-6">
+                                        <div class="info-card h-100">
+                                            <span class="info-icon"><i class="bi bi-github"></i></span>
+                                            <span class="min-w-0">
+                                                <span class="info-label">Kod (GitHub)</span>
+                                                <a class="info-value" href="{{ project.github_url }}"
+                                                   target="_blank" rel="noopener noreferrer">
+                                                    {{ project.github_url }}
+                                                </a>
+                                            </span>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        {% if project.project_url or project.github_url %}
                             <div class="d-flex flex-wrap gap-2 mt-4">
                                 {% if project.project_url %}
                                     <a class="btn btn-brand btn-sm" href="{{ project.project_url }}" target="_blank" rel="noopener noreferrer">
-                                        <i class="bi bi-box-arrow-up-right me-1"></i>Jonli ko'rish
+                                        <i class="bi bi-box-arrow-up-right me-1"></i>Loyihani ochish
                                     </a>
                                 {% endif %}
                                 {% if project.github_url %}
@@ -433,6 +466,10 @@
                                         {% for error in contact_form.message.errors %}
                                             <div class="invalid-feedback d-block">{{ error }}</div>
                                         {% endfor %}
+                                    </div>
+                                    <!-- Honeypot: insonlar uchun yashirin, botlar uchun ko'rinadigan maydon -->
+                                    <div class="contact-honeypot" aria-hidden="true">
+                                        {{ contact_form.website }}
                                     </div>
                                     <div class="col-12 d-flex flex-wrap align-items-center gap-3 pt-1">
                                         <button type="submit" class="btn btn-brand btn-lg">

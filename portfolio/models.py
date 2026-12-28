@@ -1,6 +1,17 @@
+from django.core.files.storage import default_storage
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.text import slugify
+
+
+def _delete_replaced_file(instance, field_name, old_name):
+    """Rasm almashtirilsa yoki o'chirilsa — eski faylni diskdan ham o'chiradi."""
+    if not old_name:
+        return
+    field_file = getattr(instance, field_name, None)
+    new_name = field_file.name if field_file else ""
+    if old_name != new_name:
+        default_storage.delete(old_name)
 
 
 class Profile(models.Model):
@@ -42,9 +53,18 @@ class Profile(models.Model):
         return self.full_name or "Profil"
 
     def save(self, *args, **kwargs):
+        old_photo = None
+        if self.pk:
+            old_photo = (
+                Profile.objects.filter(pk=self.pk).values_list("photo", flat=True).first()
+            )
+
         # Profil faqat bitta bo'ladi: har doim 1-raqamli yozuvga saqlanadi.
         self.pk = 1
         super().save(*args, **kwargs)
+
+        # Yangi rasm yuklansa yoki rasm o'chirilsa — eski fayl qolmasin.
+        _delete_replaced_file(self, "photo", old_photo)
 
     @classmethod
     def load(cls):
@@ -157,6 +177,12 @@ class Project(models.Model):
         return self.title
 
     def save(self, *args, **kwargs):
+        old_image = None
+        if self.pk:
+            old_image = (
+                Project.objects.filter(pk=self.pk).values_list("image", flat=True).first()
+            )
+
         if not self.slug:
             base = slugify(self.title, allow_unicode=True) or "ish"
             slug = base
@@ -170,6 +196,9 @@ class Project(models.Model):
                 counter += 1
             self.slug = slug
         super().save(*args, **kwargs)
+
+        # Yangi rasm yuklansa — eski rasm fayli diskda qolmasin.
+        _delete_replaced_file(self, "image", old_image)
 
     @property
     def technology_list(self):

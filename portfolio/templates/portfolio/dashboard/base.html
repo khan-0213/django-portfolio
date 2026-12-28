@@ -58,10 +58,10 @@
                         <a class="dash-link {% if request.resolver_match.url_name == 'profile_edit' %}active{% endif %}" href="{% url 'profile_edit' %}">
                             <i class="bi bi-person-vcard"></i>Profil
                         </a>
-                        <a class="dash-link {% if request.resolver_match.url_name in 'skill_list,skill_create,skill_edit' %}active{% endif %}" href="{% url 'skill_list' %}">
+                        <a class="dash-link {% if request.resolver_match.url_name == 'skill_list' or request.resolver_match.url_name == 'skill_create' or request.resolver_match.url_name == 'skill_edit' %}active{% endif %}" href="{% url 'skill_list' %}">
                             <i class="bi bi-lightning-charge"></i>Ko'nikmalar
                         </a>
-                        <a class="dash-link {% if request.resolver_match.url_name in 'project_list,project_create,project_edit' %}active{% endif %}" href="{% url 'project_list' %}">
+                        <a class="dash-link {% if request.resolver_match.url_name == 'project_list' or request.resolver_match.url_name == 'project_create' or request.resolver_match.url_name == 'project_edit' %}active{% endif %}" href="{% url 'project_list' %}">
                             <i class="bi bi-collection"></i>Ishlarim
                         </a>
                         <a class="dash-link {% if request.resolver_match.url_name == 'message_list' %}active{% endif %}" href="{% url 'message_list' %}">

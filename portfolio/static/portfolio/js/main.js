@@ -33,12 +33,19 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // Navbar'dagi faol bo'limni belgilash.
+    // Havolalar boshqa sahifadan ham kelishi mumkin: "/#about" ko'rinishida.
     const sections = Array.from(document.querySelectorAll("section[id]"));
-    const navLinks = Array.from(document.querySelectorAll('.site-nav .nav-link[href^="#"]'));
+    const navLinks = Array.from(document.querySelectorAll(".site-nav .nav-link"));
+
+    function linkSection(link) {
+        const href = link.getAttribute("href") || "";
+        const hashIndex = href.indexOf("#");
+        return hashIndex === -1 ? null : href.slice(hashIndex + 1);
+    }
 
     function setActiveLink(id) {
         navLinks.forEach(function (link) {
-            const isActive = link.getAttribute("href") === "#" + id;
+            const isActive = linkSection(link) === id;
             link.classList.toggle("active", isActive);
             if (isActive) {
                 link.setAttribute("aria-current", "true");

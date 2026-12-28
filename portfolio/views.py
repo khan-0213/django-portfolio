@@ -1,17 +1,68 @@
+import logging
 from functools import wraps
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import views as auth_views
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
+from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
+from django.core.mail import EmailMessage, mailers
+from django.core.paginator import Paginator
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .forms import ContactForm, OwnerAuthenticationForm, ProfileForm, ProjectForm, SkillForm
 from .models import ContactMessage, Profile, Project, Skill
+
+logger = logging.getLogger(__name__)
+
+CONTACT_SUCCESS_MESSAGE = "Xabaringiz muvaffaqiyatli yuborildi. Tez orada javob beraman."
+
+
+def client_ip(request):
+    """So'rov yuboruvchining IP manzili (cheklovlar shu bo'yicha hisoblanadi)."""
+    return request.META.get("REMOTE_ADDR") or "unknown"
+
+
+def contact_rate_allowed(request):
+    """Bir IP uchun aloqa xabarlariga cheklov qo'yadi (spambot himoyasi)."""
+    key = f"contact-rate:{client_ip(request)}"
+    count = cache.get(key, 0)
+    if count >= settings.CONTACT_RATE_LIMIT:
+        return False
+    if count == 0:
+        cache.set(key, 1, settings.CONTACT_RATE_WINDOW)
+    else:
+        try:
+            cache.incr(key)
+        except ValueError:
+            # Kesh ayni paytda o'chirilgan bo'lsa — cheklovni e'tiborsiz qoldiramiz.
+            cache.set(key, 1, settings.CONTACT_RATE_WINDOW)
+    return True
+
+
+def notify_owner(contact_message):
+    """CONTACT_NOTIFY_EMAIL sozlangan bo'lsa — egasiga email xabarnoma yuboradi."""
+    if not settings.CONTACT_NOTIFY_EMAIL:
+        return
+    try:
+        email = EmailMessage(
+            subject=f"[Portfolio] Yangi xabar: {contact_message.subject}",
+            body=(
+                f"Ism: {contact_message.name}\n"
+                f"Email: {contact_message.email}\n"
+                f"Vaqt: {contact_message.created_at:%d.%m.%Y %H:%M}\n\n"
+                f"{contact_message.message}"
+            ),
+            to=[settings.CONTACT_NOTIFY_EMAIL],
+        )
+        mailers["default"].send_messages([email])
+    except Exception:
+        # Xabarnoma yuborilmay sayt ishlashda davom etadi.
+        logger.exception("Aloqa xabari yuborib bo'lmadi.")
 
 
 def owner_required(view_func):
@@ -32,10 +83,35 @@ class OwnerLoginView(auth_views.LoginView):
     template_name = "registration/login.html"
     authentication_form = OwnerAuthenticationForm
 
+    def throttle_key(self, request):
+        return f"login-rate:{client_ip(request)}"
+
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated and request.user.is_staff:
             return redirect("dashboard")
+
+        # Brute-force himoyasi: juda ko'p muvaffaqiyatsiz urinishda bloklanadi.
+        if request.method == "POST" and cache.get(self.throttle_key(request), 0) >= settings.LOGIN_RATE_LIMIT:
+            messages.error(
+                request,
+                "Juda ko'p noto'g'ri urinish bo'ldi. Birozdan so'ng qayta urinib ko'ring.",
+            )
+            return self.render_to_response(self.get_context_data(form=self.get_form()))
+
         return super().dispatch(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        cache.delete(self.throttle_key(self.request))
+        return super().form_valid(form)
+
+    def form_invalid(self, form):
+        key = self.throttle_key(self.request)
+        cache.add(key, 0, settings.LOGIN_RATE_WINDOW)
+        try:
+            cache.incr(key)
+        except ValueError:
+            cache.set(key, 1, settings.LOGIN_RATE_WINDOW)
+        return super().form_invalid(form)
 
 
 # ---------------------------------------------------------------------------
@@ -49,21 +125,34 @@ def home(request):
 
     if request.method == "POST":
         if contact_form.is_valid():
-            contact_form.save()
-            messages.success(
+            if contact_form.cleaned_data.get("website"):
+                # Honeypot to'ldirildi: ehtimol bot. Xatolik ko'rsatmaymiz,
+                # lekin xabarni saqlamaymiz — bot farqni sezmaydi.
+                logger.info("Aloqa formasida honeypot to'ldirildi (IP: %s)", client_ip(request))
+                messages.success(request, CONTACT_SUCCESS_MESSAGE)
+                return redirect(reverse("home") + "#contact")
+            if not contact_rate_allowed(request):
+                scroll_to_contact = True
+                messages.error(
+                    request,
+                    "Juda ko'p xabar yuborildi. Birozdan so'ng qayta urinib ko'ring.",
+                )
+            else:
+                contact_message = contact_form.save()
+                notify_owner(contact_message)
+                messages.success(request, CONTACT_SUCCESS_MESSAGE)
+                return redirect(reverse("home") + "#contact")
+        else:
+            scroll_to_contact = True
+            messages.error(
                 request,
-                "Xabaringiz muvaffaqiyatli yuborildi. Tez orada javob beraman.",
+                "Xabarni yuborishda xatolik bor. Maydonlarni tekshirib, qayta yuboring.",
             )
-            return redirect(reverse("home") + "#contact")
-        scroll_to_contact = True
-        messages.error(
-            request,
-            "Xabarni yuborishda xatolik bor. Maydonlarni tekshirib, qayta yuboring.",
-        )
 
     profile = Profile.load()
+    # Context processor takroriy so'rov qilmasin deb shu yerga qo'yiladi.
+    request._site_profile = profile
     skills = list(Skill.objects.all())
-
     skill_groups = []
     for value, label in Skill.Category.choices:
         items = [skill for skill in skills if skill.category == value]
@@ -95,6 +184,11 @@ def home(request):
 # ---------------------------------------------------------------------------
 # Boshqaruv paneli (faqat egasi)
 # ---------------------------------------------------------------------------
+
+
+def paginate(request, queryset, per_page):
+    """Ro'yxatni sahifalaydi: ?page=2. Noto'g'ri qiymat 1-sahifaga tushadi."""
+    return Paginator(queryset, per_page).get_page(request.GET.get("page"))
 
 
 @owner_required
@@ -131,10 +225,11 @@ def profile_edit(request):
 
 @owner_required
 def skill_list(request):
+    page_obj = paginate(request, Skill.objects.all(), 20)
     return render(
         request,
         "portfolio/dashboard/skill_list.html",
-        {"skills": Skill.objects.all()},
+        {"skills": page_obj, "page_obj": page_obj},
     )
 
 
@@ -179,10 +274,11 @@ def skill_delete(request, pk):
 
 @owner_required
 def project_list(request):
+    page_obj = paginate(request, Project.objects.all(), 12)
     return render(
         request,
         "portfolio/dashboard/project_list.html",
-        {"projects": Project.objects.all()},
+        {"projects": page_obj, "page_obj": page_obj},
     )
 
 
@@ -234,8 +330,10 @@ def project_delete(request, pk):
 
 @owner_required
 def message_list(request):
+    page_obj = paginate(request, ContactMessage.objects.all(), 12)
     context = {
-        "messages_list": ContactMessage.objects.all(),
+        "messages_list": page_obj,
+        "page_obj": page_obj,
         "unread_count": ContactMessage.objects.filter(is_read=False).count(),
     }
     return render(request, "portfolio/dashboard/message_list.html", context)
@@ -261,3 +359,36 @@ def message_delete(request, pk):
     contact_message.delete()
     messages.success(request, "Xabar o'chirildi.")
     return redirect("message_list")
+
+
+# ---------------------------------------------------------------------------
+# SEO: robots.txt va sitemap.xml
+# ---------------------------------------------------------------------------
+
+
+def robots_txt(request):
+    """Qidiruv botlari uchun ko'rsatma (panel va kirish sahifalari yashirin)."""
+    lines = [
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /admin/",
+        "Disallow: /kirish/",
+        "Disallow: /boshqaruv/",
+        "",
+        f"Sitemap: {request.build_absolute_uri(reverse('sitemap_xml'))}",
+    ]
+    return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
+
+
+def sitemap_xml(request):
+    """Sayt sahifalari ro'yxati (qidiruv tizimlari uchun)."""
+    profile = Profile.objects.filter(pk=1).first()
+    return render(
+        request,
+        "portfolio/sitemap.xml",
+        {
+            "site_url": request.build_absolute_uri(reverse("home")),
+            "lastmod": profile.updated_at if profile else None,
+        },
+        content_type="application/xml",
+    )

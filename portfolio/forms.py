@@ -1,4 +1,5 @@
 from django import forms
+from django.conf import settings
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
 
@@ -9,6 +10,19 @@ class StyledModelForm(forms.ModelForm):
     """ModelForm maydonlariga Bootstrap 5 klasslarini avtomatik qo'shadi."""
 
     wide_fields = ()
+
+    def _validate_image_size(self, field_name):
+        """Yuklangan rasmning hajmini cheklaydi (MAX_UPLOAD_IMAGE_SIZE)."""
+        image = self.cleaned_data.get(field_name)
+        max_size = getattr(settings, "MAX_UPLOAD_IMAGE_SIZE", 5 * 1024 * 1024)
+        if image and getattr(image, "size", 0) > max_size:
+            limit_mb = max_size / (1024 * 1024)
+            raise ValidationError(
+                f"Rasm hajmi {limit_mb:g} MB dan oshmasligi kerak. "
+                "Rasmni siqib yoki kichraytirib qayta yuklang.",
+                code="image_too_large",
+            )
+        return image
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -90,6 +104,9 @@ class ProfileForm(StyledModelForm):
             ),
         }
 
+    def clean_photo(self):
+        return self._validate_image_size("photo")
+
 
 class SkillForm(StyledModelForm):
     wide_fields = ("name",)
@@ -156,8 +173,26 @@ class ProjectForm(StyledModelForm):
             "order": forms.NumberInput(attrs={"min": 0}),
         }
 
+    def clean_image(self):
+        return self._validate_image_size("image")
+
 
 class ContactForm(StyledModelForm):
+    # Honeypot: botlar to'ldiradigan yashirin maydon. Insonlar uni ko'rmaydi
+    # (CSS bilan ekrandan chiqariladi), to'ldirilsa — xabar saqlanmaydi.
+    website = forms.CharField(
+        label="Veb-sayt",
+        required=False,
+        widget=forms.TextInput(
+            attrs={
+                "class": "contact-honeypot",
+                "tabindex": "-1",
+                "autocomplete": "off",
+                "aria-hidden": "true",
+            }
+        ),
+    )
+
     class Meta:
         model = ContactMessage
         fields = ("name", "email", "subject", "message")

@@ -59,6 +59,12 @@
                             </td>
                             <td>{{ project.order }}</td>
                             <td class="text-end pe-3 pe-sm-4 text-nowrap">
+                                {% if project.project_url %}
+                                    <a href="{{ project.project_url }}" target="_blank" rel="noopener" class="icon-btn"
+                                       aria-label="{{ project.title }} loyihasini ochish" title="Loyihani ochish">
+                                        <i class="bi bi-box-arrow-up-right"></i>
+                                    </a>
+                                {% endif %}
                                 <a href="{% url 'home' %}#projects" target="_blank" rel="noopener" class="icon-btn"
                                    aria-label="{{ project.title }} ishini saytda ko'rish" title="Saytda ko'rish">
                                     <i class="bi bi-eye"></i>
@@ -82,6 +88,7 @@
             </table>
         </div>
     </div>
+    {% include "portfolio/dashboard/_pagination.html" %}
 {% else %}
     <div class="dash-card dash-empty">
         <span class="dash-empty-icon"><i class="bi bi-collection"></i></span>

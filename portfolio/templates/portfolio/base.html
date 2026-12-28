@@ -4,9 +4,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
     <meta name="description" content="{% block meta_description %}{{ site_profile.full_name|default:'Portfolio' }} — {{ site_profile.role|default:'Django dasturchi' }}. Men haqimda, ko'nikmalar, bajargan ishlar va aloqa.{% endblock %}">
     <meta name="theme-color" content="#0b1120">
     <title>{% block title %}{{ site_profile.full_name|default:"Portfolio" }}{% if site_profile.role %} — {{ site_profile.role }}{% endif %}{% endblock %}</title>
+
+    <!-- Ulashish uchun (Telegram, Google, va boshqalar) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ site_profile.full_name|default:'Portfolio' }}">
+    <meta property="og:title" content="{% block og_title %}{{ site_profile.full_name|default:"Portfolio" }}{% if site_profile.role %} — {{ site_profile.role }}{% endif %}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ site_profile.tagline|default:"Men haqimda, ko'nikmalar, bajargan ishlar va aloqa." }}{% endblock %}">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% if site_profile.photo %}{{ site_profile.photo.url }}{% else %}{% static 'portfolio/img/project-placeholder.svg' %}{% endif %}">
+    <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="icon" type="image/svg+xml" href="{% static 'portfolio/img/favicon.svg' %}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,11 +45,11 @@
 
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav mx-lg-auto">
-                    <li class="nav-item"><a class="nav-link" href="#home">Bosh sahifa</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#about">Men haqimda</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#skills">Ko'nikmalar</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#projects">Ishlarim</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#contact">Bog'lanish</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'home' %}#home">Bosh sahifa</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'home' %}#about">Men haqimda</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'home' %}#skills">Ko'nikmalar</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'home' %}#projects">Ishlarim</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'home' %}#contact">Bog'lanish</a></li>
                 </ul>
                 <div class="d-flex flex-column flex-lg-row gap-2 mt-3 mt-lg-0">
                     {% if user.is_staff %}
@@ -86,11 +98,11 @@
                 <div class="col-6 col-lg-3 offset-lg-1">
                     <h6 class="footer-title">Sahifalar</h6>
                     <ul class="footer-links">
-                        <li><a href="#home">Bosh sahifa</a></li>
-                        <li><a href="#about">Men haqimda</a></li>
-                        <li><a href="#skills">Ko'nikmalar</a></li>
-                        <li><a href="#projects">Ishlarim</a></li>
-                        <li><a href="#contact">Bog'lanish</a></li>
+                        <li><a href="{% url 'home' %}#home">Bosh sahifa</a></li>
+                        <li><a href="{% url 'home' %}#about">Men haqimda</a></li>
+                        <li><a href="{% url 'home' %}#skills">Ko'nikmalar</a></li>
+                        <li><a href="{% url 'home' %}#projects">Ishlarim</a></li>
+                        <li><a href="{% url 'home' %}#contact">Bog'lanish</a></li>
                     </ul>
                 </div>
                 <div class="col-6 col-lg-3">
