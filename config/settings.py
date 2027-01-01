@@ -6,6 +6,7 @@ import os
 import sys
 from pathlib import Path
 
+import dj_database_url
 from django.contrib.messages import constants as message_constants
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -42,13 +43,23 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
-# HTTPS orqali (masalan, Nginx ortida) forma yuborish uchun ishonchli domenlar.
+# Render.com avtomatik beradigan domen (masalan: myapp.onrender.com)
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+# HTTPS orqali (masalan, Nginx yoki Render ortida) forma yuborish uchun ishonchli domenlar.
 # Misol: DJANGO_CSRF_TRUSTED_ORIGINS=https://domeningiz.uz,https://www.domeningiz.uz
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
     for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
     if origin.strip()
 ]
+for host in ALLOWED_HOSTS:
+    if host not in {"127.0.0.1", "localhost", "*"}:
+        https_origin = f"https://{host}"
+        if https_origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(https_origin)
 
 
 # ---------------------------------------------------------------------------
@@ -86,6 +97,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -115,14 +127,24 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 
-# Database
+# Database (DATABASE_URL berilsa PostgreSQL, bo'lmasa SQLite ishlatiladi)
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+if DATABASE_URL and not IS_TESTING:
+    DATABASES = {
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            ssl_require=env_bool("DJANGO_DB_SSL", True),
+        )
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 
 # Kesh: cheklov hisoblagichi (login, aloqa formasi) uchun ishlatiladi.
@@ -179,8 +201,18 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
+
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+SERVE_MEDIA = env_bool("DJANGO_SERVE_MEDIA", True)
 
 
 # Authentication (faqat egasi uchun)
